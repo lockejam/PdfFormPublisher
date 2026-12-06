@@ -95,4 +95,52 @@ public sealed class PdfFormPublishingTests
         Assert.Equal("On", fields["CustomChecked"]);
         Assert.Equal("Off", fields["DefaultUnchecked"]);
     }
+
+    [Fact]
+    public void Publish_formats_values_with_the_configured_culture()
+    {
+        var templatePath = TestPdfTemplates.CreateCultureTemplate();
+        var form = new CulturePdfFormModel(templatePath)
+        {
+            Amount = 1234.5m,
+            DefaultFormatAmount = 1234.5m,
+            Date = new DateTime(2026, 5, 3)
+        };
+
+        var pdfBytes = form.Publish();
+
+        var fields = TestPdfTemplates.ReadFieldValues(pdfBytes);
+        Assert.Equal("1234,50", fields["Amount"]);
+        Assert.Equal("1234,5", fields["DefaultFormatAmount"]);
+        Assert.Equal("03/05/2026", fields["Date"]);
+    }
+
+    [Fact]
+    public void Publish_passes_null_format_provider_to_custom_formattable_when_culture_is_omitted()
+    {
+        var templatePath = TestPdfTemplates.CreateCustomFormattableTemplate();
+        var form = new CustomFormattablePdfFormModel(templatePath);
+
+        var pdfBytes = form.Publish();
+
+        var fields = TestPdfTemplates.ReadFieldValues(pdfBytes);
+        Assert.Equal("null-provider", fields["CustomValue"]);
+    }
+
+    [Fact]
+    public void Publish_writes_null_nullable_values_as_empty()
+    {
+        var templatePath = TestPdfTemplates.CreateNullableTemplate();
+        var form = new NullablePdfFormModel(templatePath)
+        {
+            OptionalText = null,
+            OptionalAmount = null
+        };
+
+        var pdfBytes = form.Publish();
+
+        var fields = TestPdfTemplates.ReadFieldValues(pdfBytes);
+        Assert.Equal(string.Empty, fields["OptionalText"]);
+        Assert.Equal(string.Empty, fields["OptionalAmount"]);
+    }
 }
