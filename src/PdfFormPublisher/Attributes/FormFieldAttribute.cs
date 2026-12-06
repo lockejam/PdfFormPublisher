@@ -35,6 +35,17 @@ public class FormFieldAttribute : Attribute
     public string? DataFormat { get; set; }
 
     /// <summary>
+    /// The culture name used to format this property's value. When omitted, the default
+    /// format-provider behavior is preserved.
+    /// </summary>
+    /// <remarks>
+    /// Built-in number and date types use the current culture when this property is omitted.
+    /// Custom <see cref="IFormattable"/> types receive a <see langword="null"/> format provider.
+    /// For example, use <c>vi-VN</c> to format numbers with Vietnamese conventions.
+    /// </remarks>
+    public string? CultureName { get; set; }
+
+    /// <summary>
     /// Whether the property should be written to the PDF form.
     /// </summary>
     public bool IncludeField { get; protected set; }

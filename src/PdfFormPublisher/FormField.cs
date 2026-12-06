@@ -1,5 +1,6 @@
 using iText.Forms;
 using iText.Forms.Fields;
+using System.Globalization;
 
 namespace PdfFormPublisher;
 
@@ -16,6 +17,7 @@ internal class FormField
     public bool IsInitial { get; init; }
     public string? SumOf { get; init; }
     public string? DataFormat { get; init; }
+    public string? CultureName { get; init; }
     public bool IsLineNumber { get; init; }
     public bool IsPageNumber { get; init; }
     public bool IsNumberOfPages { get; init; }
@@ -73,7 +75,10 @@ internal class FormField
 
         if (Value is IFormattable formattable)
         {
-            fieldValue = formattable.ToString(DataFormat, null);
+            IFormatProvider? formatProvider = CultureName is null
+                ? null
+                : CultureInfo.GetCultureInfo(CultureName);
+            fieldValue = formattable.ToString(DataFormat, formatProvider);
             return true;
         }
 

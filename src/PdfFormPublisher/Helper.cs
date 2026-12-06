@@ -31,6 +31,7 @@ internal static class Helper
                        Name = x.formAttribute?.FieldName ?? x.prop.Name,
                        Value = x.prop.GetValue(form),
                        DataFormat = x.formAttribute?.DataFormat,
+                       CultureName = x.formAttribute?.CultureName,
                        IsInitial = x.dataAttribute?.IsInitial ?? false,
                        IsLineNumber = x.dataAttribute?.IsLineNumber ?? false,
                        IsPageNumber = x.dataAttribute?.IsPageNumber ?? false,

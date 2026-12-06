@@ -14,6 +14,30 @@ internal static class TestPdfTemplates
         return CreateTemplate("simple", ["Title", "RENAMED", "Date"], choiceFields: ["Choice"]);
     }
 
+    public static string CreateCultureTemplate()
+    {
+        return CreateTemplate("culture", ["Amount", "DefaultFormatAmount", "Date"], choiceFields: []);
+    }
+
+    public static string CreateCustomFormattableTemplate()
+    {
+        return CreateTemplate("custom-formattable", ["CustomValue"], choiceFields: []);
+    }
+
+    public static string CreateNullableTemplate()
+    {
+        return CreateTemplate(
+            "nullable",
+            ["OptionalText", "OptionalAmount"],
+            choiceFields: [],
+            checkboxFields: [],
+            initialFieldValues: new Dictionary<string, string>
+            {
+                ["OptionalText"] = "Existing text",
+                ["OptionalAmount"] = "42.5"
+            });
+    }
+
     public static string CreateCheckboxTemplate()
     {
         return CreateTemplate(
@@ -79,7 +103,8 @@ internal static class TestPdfTemplates
         string name,
         IEnumerable<string> textFields,
         IEnumerable<string> choiceFields,
-        IEnumerable<CheckboxField> checkboxFields)
+        IEnumerable<CheckboxField> checkboxFields,
+        Dictionary<string, string>? initialFieldValues = null)
     {
         var filePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"{name}-{Guid.NewGuid():N}.pdf");
 
@@ -93,7 +118,13 @@ internal static class TestPdfTemplates
 
                 foreach (var fieldName in textFields)
                 {
-                    acroForm.AddField(CreateTextField(document, page, fieldName, fieldIndex), page);
+                    var field = CreateTextField(document, page, fieldName, fieldIndex);
+                    if (initialFieldValues is not null && initialFieldValues.TryGetValue(fieldName, out var initialValue))
+                    {
+                        field.SetValue(initialValue);
+                    }
+
+                    acroForm.AddField(field, page);
                     fieldIndex++;
                 }
 
@@ -188,6 +219,53 @@ internal sealed class CheckboxPdfFormModel : PdfForm
     public bool CustomChecked { get; init; }
 
     public bool DefaultUnchecked { get; init; }
+}
+
+internal sealed class CulturePdfFormModel : PdfForm
+{
+    public CulturePdfFormModel(string filePath)
+        : base(filePath)
+    {
+    }
+
+    [FormField(DataFormat = "0.00", CultureName = "vi-VN")]
+    public decimal Amount { get; init; }
+
+    [FormField(CultureName = "vi-VN")]
+    public decimal DefaultFormatAmount { get; init; }
+
+    [FormField(DataFormat = "d", CultureName = "en-GB")]
+    public DateTime Date { get; init; }
+}
+
+internal sealed class CustomFormattablePdfFormModel : PdfForm
+{
+    public CustomFormattablePdfFormModel(string filePath)
+        : base(filePath)
+    {
+    }
+
+    public ProviderReportingValue CustomValue { get; init; } = new();
+}
+
+internal sealed class ProviderReportingValue : IFormattable
+{
+    public string ToString(string? format, IFormatProvider? formatProvider)
+    {
+        return formatProvider is null ? "null-provider" : "culture-provider";
+    }
+}
+
+internal sealed class NullablePdfFormModel : PdfForm
+{
+    public NullablePdfFormModel(string filePath)
+        : base(filePath)
+    {
+    }
+
+    public string? OptionalText { get; init; }
+
+    public decimal? OptionalAmount { get; init; }
 }
 
 internal sealed class TestInventoryPdfForm : TabularPdfForm

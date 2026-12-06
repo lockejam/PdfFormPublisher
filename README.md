@@ -158,6 +158,18 @@ If a value needs a specific format, use `DataFormat`:
 public DateTime RequestDate { get; init; }
 ```
 
+Built-in number and date types use the current culture by default. Custom
+`IFormattable` types receive a `null` format provider when `CultureName` is
+omitted. Set `CultureName` to choose a culture for a particular property:
+
+```csharp
+[FormField(DataFormat = "0.00", CultureName = "vi-VN")]
+public decimal Amount { get; init; }
+```
+
+Null values are written as empty strings. Custom value types can control their
+formatting by implementing `IFormattable`.
+
 If a property is useful in C# but should not be written to the PDF, exclude it:
 
 ```csharp
@@ -329,6 +341,7 @@ Use `[FormField]` when a property needs special handling.
 | --- | --- |
 | `FieldName` | Maps a property to a PDF field with a different name. |
 | `DataFormat` | Formats values such as dates and decimals before writing them. |
+| `CultureName` | Sets the culture used to format the property's value, whether or not `DataFormat` is set. |
 | `false` | Excludes the property from PDF output. |
 
 Most values can be simple strings, numbers, dates, or decimals. Use `DataFormat` when you want a specific date or number format. Use `string[]` only for PDF choice fields, such as list boxes or combo boxes. For checkbox fields, use `bool`; PdfFormPublisher uses the PDF field's checked value for `true` and writes `Off` for `false`.
