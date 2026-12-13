@@ -11,6 +11,12 @@ var templatePath = System.IO.Path.Combine(
 
 CreateTemplate(templatePath);
 
+var templateFields = PdfTemplateInspector.Inspect(templatePath);
+if (templateFields["REQUEST_ID"].FieldType != PdfTemplateFieldType.Text)
+{
+    throw new InvalidOperationException("Expected a text field named REQUEST_ID in the template.");
+}
+
 var form = new SmokeForm(templatePath)
 {
     Title = "Package smoke test",

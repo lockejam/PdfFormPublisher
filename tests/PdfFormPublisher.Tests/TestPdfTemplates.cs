@@ -52,6 +52,60 @@ internal static class TestPdfTemplates
             ]);
     }
 
+    public static byte[] CreateInspectionTemplate()
+    {
+        using (var stream = new MemoryStream())
+        {
+            using (var document = new PdfDocument(new PdfWriter(stream)))
+            {
+                var page = document.AddNewPage();
+                var acroForm = PdfAcroForm.GetAcroForm(document, true);
+
+                var request = new NonTerminalFormFieldBuilder(document, "Request").CreateNonTerminalFormField();
+                request.AddKid(CreateTextField(document, page, "Id", 0));
+                acroForm.AddField(request, page);
+
+                var department = new ChoiceFormFieldBuilder(document, "Department")
+                    .SetWidgetRectangle(CreateFieldRectangle(1))
+                    .SetOptions([["ENG", "Engineering"], ["OPS", "Operations"]])
+                    .CreateList();
+                acroForm.AddField(department, page);
+
+                var radioBuilder = new RadioFormFieldBuilder(document, "Delivery");
+                var delivery = radioBuilder.CreateRadioGroup();
+                delivery.AddKid(radioBuilder.CreateRadioButton("Pickup", CreateFieldRectangle(2)));
+                delivery.AddKid(radioBuilder.CreateRadioButton("Ship", CreateFieldRectangle(3)));
+                acroForm.AddField(delivery, page);
+
+                var submit = new PushButtonFormFieldBuilder(document, "Submit")
+                    .SetWidgetRectangle(CreateFieldRectangle(4))
+                    .SetCaption("Submit")
+                    .CreatePushButton();
+                acroForm.AddField(submit, page);
+
+                var approval = new SignatureFormFieldBuilder(document, "Approval")
+                    .SetWidgetRectangle(CreateFieldRectangle(5))
+                    .CreateSignature();
+                acroForm.AddField(approval, page);
+            }
+
+            return stream.ToArray();
+        }
+    }
+
+    public static byte[] CreateFlatPdf()
+    {
+        using (var stream = new MemoryStream())
+        {
+            using (var document = new PdfDocument(new PdfWriter(stream)))
+            {
+                document.AddNewPage();
+            }
+
+            return stream.ToArray();
+        }
+    }
+
     public static string CreateTabularTemplate(string name, int rowCount, bool includeInitialFields)
     {
         var fields = new List<string>

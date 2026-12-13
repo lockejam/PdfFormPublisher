@@ -1,6 +1,5 @@
 using PdfFormPublisher.Attributes;
 using PdfFormPublisher.Interfaces;
-using iText.Forms;
 using iText.Kernel.Pdf;
 
 namespace PdfFormPublisher;
@@ -114,8 +113,7 @@ public class PdfForm : IPdfFormPublisher, IPublish
             {
                 using (var document = new PdfDocument(reader, new PdfWriter(ms)))
                 {
-                    var acroForm = PdfAcroForm.GetAcroForm(document, false)
-                        ?? throw new InvalidOperationException($"The PDF template {templateSource.Description} does not contain an AcroForm.");
+                    var acroForm = templateSource.GetRequiredAcroForm(document);
 
                     foreach (var field in fields)
                     {

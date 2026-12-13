@@ -31,6 +31,40 @@ Package metadata and versioning are documented in [docs/packaging.md](docs/packa
 Installation, local package consumption, and upgrade guidance are documented in
 [docs/package-consumption.md](docs/package-consumption.md).
 
+## Inspect a Template
+
+Use `PdfTemplateInspector.Inspect` to discover field names before writing a model.
+It reads the template without publishing a PDF.
+
+```csharp
+using PdfFormPublisher;
+
+var fields = PdfTemplateInspector.Inspect("templates/supply-request.pdf");
+
+foreach (var field in fields.Values)
+{
+    Console.WriteLine($"{field.Name} ({field.FieldType})");
+    foreach (var value in field.ExportValues)
+    {
+        Console.WriteLine($"  {value}");
+    }
+}
+```
+
+The result is a read-only dictionary. Use `fields.ContainsKey("REQUEST_ID")` to
+check an exact, case-sensitive name. Nested and repeated fields keep their full
+names, such as `Request.Id` and `Cost.0`. Parent groups are omitted.
+
+For a choice labeled `Engineering` with an export value of `ENG`, the inspector
+returns `ENG`. Checkboxes and radio buttons report their selection values.
+A field with no export values has an empty list.
+
+You can also call `PdfTemplateInspector.Inspect(templateStream)`. Inspection
+reads from the current position to the end and leaves the stream open. To
+reuse a seekable stream for publishing, reset it to the start of the PDF first.
+The results remain usable after you close the stream. A PDF without an
+AcroForm raises `InvalidOperationException`.
+
 ## Your First Form
 
 Start with a fillable PDF template. The template might have fields named something like:
@@ -288,7 +322,7 @@ The package is not published to a public NuGet feed yet.
 
 Planned follow-up work includes:
 
-- advanced PDF workflow support, including better field diagnostics and template inspection
+- advanced PDF workflow support, including better field diagnostics and continuation-page handling
 - runnable example projects, including a basic form example and a DD Form 1149 tabular form example
 - signature support, followed by a DD Form 2875 signature workflow example
 
@@ -367,7 +401,7 @@ PdfFormPublisher tries to fail with clear messages when something is wrong. Thes
 | The template path is blank. | A `PdfForm` was created with `null`, an empty string, or whitespace for the template path. | Check the path passed to the form constructor. Make sure configuration values are loaded before creating the form. |
 | The template file does not exist. | The path points to a file that cannot be found from the running app. | Use an absolute path while debugging, or log the final path before calling `Publish()`. Check that the PDF is copied to the expected output folder. |
 | The PDF is not a fillable form. | The PDF does not contain AcroForm fields. A scanned PDF or flat PDF usually has no fields to fill. | Open the PDF in a PDF editor and confirm that the fields are real fillable form fields. |
-| A PDF field name does not match your model. | By default, PdfFormPublisher looks for a PDF field with the same name as the C# property. | Check the field name in the PDF. If it differs from the property name, add `[FormField(FieldName = "PDF_FIELD_NAME")]`. |
+| A PDF field name does not match your model. | By default, PdfFormPublisher looks for a PDF field with the same name as the C# property. | Check `PdfTemplateInspector.Inspect(templatePath).Keys` for the exact name. If it differs from the property name, add `[FormField(FieldName = "PDF_FIELD_NAME")]`. |
 | A `string[]` value fails during publishing. | `string[]` is only supported for PDF choice fields, such as list boxes or combo boxes. | Use `string` for regular text fields. Use `string[]` only when the target PDF field is a choice field. |
 | A checkbox value fails during publishing. | The PDF field may not be a checkbox, or it may not define a checked state. | Confirm that the target field is a checkbox. If the PDF uses unusual field setup, inspect the field's appearance states. |
 | A tabular form has no `Items`. | `TabularPdfForm.Publish()` needs row data, even if there is only one row. | Set `Items` before calling `Publish()`. If there are no real rows, pass an empty list only after confirming that empty output is what you want. |

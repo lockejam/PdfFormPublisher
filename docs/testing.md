@@ -12,6 +12,7 @@ The library project is `src/PdfFormPublisher`, and the test project is `tests/Pd
 
 ## What The Tests Cover
 
+- read-only template inspection from paths and streams, including nested names, field types, and export values
 - simple `PdfForm` publishing
 - renamed fields and formatted values
 - checkbox checked and unchecked states
