@@ -198,8 +198,7 @@ public class TabularPdfForm : IPdfFormPublisher, IPublish
             {
                 using (var document = new PdfDocument(reader, new PdfWriter(ms)))
                 {
-                    var acroForm = PdfAcroForm.GetAcroForm(document, false)
-                        ?? throw new InvalidOperationException($"The PDF template {templateSource.Description} does not contain an AcroForm.");
+                    var acroForm = templateSource.GetRequiredAcroForm(document);
 
                     // iterate of form fields
                     foreach (var field in fields.Where(f => firstPass || (firstPass == f.IsInitial)))

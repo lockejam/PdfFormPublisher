@@ -1,3 +1,4 @@
+using iText.Forms;
 using iText.Kernel.Pdf;
 
 namespace PdfFormPublisher;
@@ -14,7 +15,7 @@ internal sealed class PdfTemplateSource
         _templateBytes = templateBytes;
     }
 
-    public string Description { get; }
+    private string Description { get; }
 
     public static PdfTemplateSource FromFilePath(string? filePath, string propertyName)
     {
@@ -55,5 +56,11 @@ internal sealed class PdfTemplateSource
         }
 
         return new PdfReader(new MemoryStream(_templateBytes!, writable: false));
+    }
+
+    public PdfAcroForm GetRequiredAcroForm(PdfDocument document)
+    {
+        return PdfAcroForm.GetAcroForm(document, false)
+            ?? throw new InvalidOperationException($"The PDF template {Description} does not contain an AcroForm.");
     }
 }
